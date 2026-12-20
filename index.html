@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PicsLens | مستكشف وتحميل حسابات بكس ارت</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- JSZip for Multi-Image ZIP Archive Downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+            latin: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              pink: '#FF2E93',
+              purple: '#8B5CF6',
+              cyan: '#06B6D4',
+              dark: '#0B0D14',
+              card: '#131622',
+              cardHover: '#191D2D',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Cairo', 'Inter', sans-serif; overflow-x: hidden; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .img-zoom { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .group:hover .img-zoom { transform: scale(1.06); }
+    .brand-gradient { background: linear-gradient(135deg, #FF2E93 0%, #8B5CF6 55%, #06B6D4 100%); }
+    .brand-text-gradient {
+      background: linear-gradient(135deg, #FF4FA3 0%, #A78BFA 55%, #22D3EE 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-panel { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .hero-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .float-slow { animation: floatSlow 6s ease-in-out infinite; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0B0D14] dark:text-slate-100 min-h-screen flex flex-col selection:bg-pink-500 selection:text-white transition-colors duration-300">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-[#0B0D14]/85 glass-panel">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3 justify-between">
+
+        <!-- Brand Logo + Mobile Actions -->
+        <div class="flex items-center justify-between gap-3">
+          <button type="button" onclick="goHome()" class="flex items-center gap-2.5 group focus:outline-none">
+            <div class="w-10 h-10 rounded-2xl brand-gradient flex items-center justify-center shadow-lg shadow-pink-500/25 group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-layer-group text-white text-lg"></i>
+            </div>
+            <div class="text-right">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-lg tracking-tight brand-text-gradient font-latin">PicsLens</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/20">V2</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-1">مستكشف وتحميل بكس ارت</p>
+            </div>
+          </button>
+
+          <div class="flex md:hidden items-center gap-2">
+            <button type="button" onclick="openModeModal()" title="وضع الجلب" class="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition">
+              <i class="fa-solid fa-bolt text-sm text-emerald-500"></i>
+            </button>
+            <button type="button" onclick="toggleTheme()" title="تبديل المظهر" class="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition">
+              <i id="theme-icon-mobile" class="fa-solid fa-sun text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Landing View Navigation Links -->
+        <nav id="header-landing-nav" class="hidden md:flex items-center gap-1 text-sm font-bold">
+          <a href="#features-section" class="px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-pink-500 hover:bg-slate-100 dark:hover:bg-white/5 transition">المميزات</a>
+          <a href="#how-it-works-section" class="px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-pink-500 hover:bg-slate-100 dark:hover:bg-white/5 transition">كيف يعمل؟</a>
+          <button type="button" onclick="startDemoPreview()" class="px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-cyan-500 hover:bg-slate-100 dark:hover:bg-white/5 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-flask text-xs text-cyan-500"></i>
+            <span>تجربة تفاعلية</span>
+          </button>
+        </nav>
+
+        <!-- Header Search Box (NO native form reload!) -->
+        <div id="header-search-form" class="hidden flex-1 max-w-2xl">
+          <div class="relative flex items-center">
+            <div class="absolute right-3.5 text-slate-400 pointer-events-none">
+              <i class="fa-solid fa-link text-sm"></i>
+            </div>
+            <input
+              id="url-input"
+              type="text"
+              dir="ltr"
+              onkeydown="if(event.key==='Enter'){event.preventDefault(); submitSearchInput('url-input');}"
+              placeholder="الصق رابط حساب بكس ارت أو اسم المستخدم..."
+              class="w-full pr-10 pl-32 py-2.5 rounded-2xl bg-slate-100 dark:bg-[#131622] border border-slate-200 dark:border-white/10 focus:border-pink-500 dark:focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 outline-none text-sm font-latin text-left transition placeholder:text-right placeholder:font-sans"
+            />
+            <button
+              type="button"
+              onclick="submitSearchInput('url-input')"
+              class="absolute left-1.5 px-4 py-1.5 rounded-xl brand-gradient text-white font-bold text-xs sm:text-sm shadow-md shadow-pink-500/25 hover:opacity-95 active:scale-95 transition flex items-center gap-1.5"
+            >
+              <i class="fa-solid fa-magnifying-glass text-xs"></i>
+              <span>استكشاف</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Desktop Utility Controls -->
+        <div class="hidden md:flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openModeModal()"
+            id="mode-badge-btn"
+            class="flex items-center gap-2 px-3 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 text-xs font-bold transition"
+          >
+            <span id="mode-badge-dot" class="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
+            <span id="mode-badge-text">جلب مباشر</span>
+            <i class="fa-solid fa-sliders text-[11px] opacity-80"></i>
+          </button>
+
+          <button
+            type="button"
+            onclick="toggleTheme()"
+            title="تبديل الوضع الليلي / النهاري"
+            class="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 transition"
+          >
+            <i id="theme-icon-desktop" class="fa-solid fa-sun text-sm"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Profile Sub-Bar -->
+      <div id="header-sub-bar" class="hidden mt-2.5 flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="breadcrumb-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="goHome()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-pink-500/15 hover:text-pink-500 font-bold transition shrink-0 flex items-center gap-1">
+            <i class="fa-solid fa-house text-[10px]"></i>
+            <span>الرئيسية</span>
+          </button>
+          <span class="text-slate-300 dark:text-white/15">|</span>
+          <span class="text-slate-400 shrink-0">أمثلة:</span>
+          <button type="button" onclick="navigateToProfile('ayahelmy891')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-pink-500/15 hover:text-pink-500 font-latin transition shrink-0">@ayahelmy891</button>
+          <button type="button" onclick="navigateToProfile('picsart')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-pink-500/15 hover:text-pink-500 font-latin transition shrink-0">@picsart</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 w-full">
+
+    <!-- ==================== 1. INTRODUCTORY LANDING HOMEPAGE ==================== -->
+    <div id="landing-view" class="relative overflow-hidden">
+
+      <section class="relative hero-grid-bg border-b border-slate-200/70 dark:border-white/5">
+        <div class="pointer-events-none absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-pink-500/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute top-20 left-1/4 w-80 h-80 rounded-full bg-purple-500/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-16 left-1/2 -translate-x-1/2 w-[36rem] h-48 rounded-full bg-cyan-500/10 blur-3xl"></div>
+
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-20 sm:pb-24">
+          <div class="text-center max-w-3xl mx-auto space-y-6">
+
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-sm text-xs font-bold text-slate-700 dark:text-slate-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>منصة مجانية وسريعة لتصفح وتحليل الحسابات العامة على بكس ارت</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl lg:text-[3.4rem] font-black leading-[1.2] tracking-tight">
+              تصفّح، حلّل، وحمّل
+              <span class="brand-text-gradient block sm:inline">كل ما في أي حساب</span>
+              على بكس ارت بسهولة
+            </h1>
+
+            <p class="text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
+              ضع رابط أي حساب عام على <strong>Picsart</strong> لتستعرض صوره المنشورة، تكتشف <strong>أكثر الحسابات التي أعجب بها</strong> مع فلترة فورية، تعاين <strong>أول 5 صور</strong> لكل متابِع قبل الدخول لحسابه، وتحمّل أي صورة أو مجموعة صور كملف <strong>ZIP</strong> مضغوط واحد.
+            </p>
+
+            <!-- Hero Central Search Box (NO native form reload!) -->
+            <div class="max-w-2xl mx-auto pt-2">
+              <div class="p-2 rounded-3xl bg-white dark:bg-[#131622] border border-slate-200/90 dark:border-white/15 shadow-2xl shadow-pink-500/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <div class="relative flex-1 flex items-center">
+                  <div class="absolute right-4 text-pink-500 pointer-events-none">
+                    <i class="fa-solid fa-link text-base"></i>
+                  </div>
+                  <input
+                    id="hero-url-input"
+                    type="text"
+                    dir="ltr"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); submitSearchInput('hero-url-input');}"
+                    placeholder="https://picsart.com/u/username"
+                    class="w-full pr-11 pl-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-black/25 border border-transparent focus:border-pink-500/50 focus:bg-white dark:focus:bg-black/40 outline-none text-sm sm:text-base font-latin text-left transition placeholder:text-slate-400"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onclick="submitSearchInput('hero-url-input')"
+                  class="px-7 py-3.5 rounded-2xl brand-gradient text-white font-extrabold text-sm sm:text-base shadow-lg shadow-pink-500/30 hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2 shrink-0"
+                >
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <span>استكشاف الحساب</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Example Links -->
+            <div class="flex flex-wrap items-center justify-center gap-2 text-xs pt-1">
+              <span class="text-slate-500 dark:text-slate-400 font-semibold">روابط سريعة للتجربة:</span>
+              <button type="button" onclick="navigateToProfile('picsart')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-white/5 hover:bg-pink-500/15 hover:text-pink-500 border border-slate-200 dark:border-white/10 font-latin font-semibold transition">@picsart</button>
+              <button type="button" onclick="navigateToProfile('ayahelmy891')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-white/5 hover:bg-pink-500/15 hover:text-pink-500 border border-slate-200 dark:border-white/10 font-latin font-semibold transition">@ayahelmy891</button>
+              <button type="button" onclick="startDemoPreview()" class="px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-play text-[10px]"></i>
+                <span>معاينة شكل الموقع فوراً (تجريبي)</span>
+              </button>
+            </div>
+
+            <!-- Quick Highlight Chips -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto pt-6">
+              <div class="p-3 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 flex flex-col items-center gap-1.5">
+                <i class="fa-solid fa-fire-flame-curved text-pink-500 text-lg"></i>
+                <span class="text-xs font-extrabold">فلتر أكثر الإعجابات</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 flex flex-col items-center gap-1.5">
+                <i class="fa-solid fa-file-zipper text-purple-500 text-lg"></i>
+                <span class="text-xs font-extrabold">تحميل متعدد ZIP</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 flex flex-col items-center gap-1.5">
+                <i class="fa-solid fa-images text-cyan-500 text-lg"></i>
+                <span class="text-xs font-extrabold">معاينة 5 صور للمتابع</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 flex flex-col items-center gap-1.5">
+                <i class="fa-solid fa-bolt text-emerald-500 text-lg"></i>
+                <span class="text-xs font-extrabold">تصفح سريع ومباشر</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual UI Concept Showcase Preview Card -->
+          <div class="mt-14 max-w-4xl mx-auto float-slow">
+            <div class="rounded-3xl p-4 sm:p-6 bg-white/90 dark:bg-[#131622]/90 border border-slate-200 dark:border-white/15 shadow-2xl shadow-slate-900/10 dark:shadow-black/50 glass-panel">
+              <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-200/80 dark:border-white/10">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                </div>
+                <span dir="ltr" class="px-4 py-1 rounded-lg bg-slate-100 dark:bg-black/30 text-[11px] font-latin text-slate-500 dark:text-slate-400">
+                  picslens v2 • server-side turbo engine
+                </span>
+                <span class="text-[11px] font-bold text-pink-500 flex items-center gap-1">
+                  <i class="fa-solid fa-sparkles"></i> معاينة الواجهة
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <div class="md:col-span-7 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold flex items-center gap-1.5">
+                      <i class="fa-solid fa-fire-flame-curved text-pink-500"></i>
+                      <span>أكثر الحسابات التي أعجب بها</span>
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-pink-500/15 text-pink-500 text-[10px] font-bold">تلقائي</span>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1.5 rounded-xl bg-pink-500 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-sm">
+                      <i class="fa-solid fa-crown text-amber-300 text-[10px]"></i>
+                      <span class="font-latin">@creator_1</span>
+                      <span class="px-1.5 rounded bg-white/20 font-latin">18</span>
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[11px] font-bold flex items-center gap-1.5">
+                      <span class="font-latin">@creator_2</span>
+                      <span class="px-1.5 rounded bg-slate-100 dark:bg-white/10 font-latin">11</span>
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[11px] font-bold flex items-center gap-1.5">
+                      <span class="font-latin">@creator_3</span>
+                      <span class="px-1.5 rounded bg-slate-100 dark:bg-white/10 font-latin">7</span>
+                    </span>
+                  </div>
+                  <div class="pt-1 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>اضغط على أي حساب لعرض صوره فوراً</span>
+                    <span class="px-2.5 py-1 rounded-lg brand-gradient text-white font-bold flex items-center gap-1">
+                      <i class="fa-solid fa-file-zipper text-[10px]"></i> ZIP
+                    </span>
+                  </div>
+                </div>
+
+                <div class="md:col-span-5 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <div class="w-8 h-8 rounded-xl brand-gradient flex items-center justify-center text-white text-xs font-bold">
+                        <i class="fa-solid fa-user"></i>
+                      </div>
+                      <div>
+                        <p class="text-xs font-extrabold">بطاقة متابِع</p>
+                        <p class="text-[10px] text-purple-500 font-bold">منزل 142 صورة</p>
+                      </div>
+                    </div>
+                    <span class="text-[10px] px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-500 font-bold">أول 5 صور</span>
+                  </div>
+                  <div class="grid grid-cols-5 gap-1.5">
+                    <div class="aspect-square rounded-lg bg-gradient-to-br from-pink-500/60 to-purple-600/60"></div>
+                    <div class="aspect-square rounded-lg bg-gradient-to-br from-purple-500/60 to-indigo-600/60"></div>
+                    <div class="aspect-square rounded-lg bg-gradient-to-br from-cyan-500/60 to-blue-600/60"></div>
+                    <div class="aspect-square rounded-lg bg-gradient-to-br from-amber-500/60 to-pink-600/60"></div>
+                    <div class="aspect-square rounded-lg bg-gradient-to-br from-emerald-500/60 to-cyan-600/60"></div>
+                  </div>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">عاين أسلوب المصمم قبل أن تدخل إلى حسابه</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- FEATURES SECTION -->
+      <section id="features-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-pink-500 bg-pink-500/10 border border-pink-500/20 px-3 py-1 rounded-full">مميزات PicsLens</span>
+          <h2 class="text-2xl sm:text-4xl font-black">كل ما تحتاجه لتصفح الحسابات باحترافية</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+            تم تصميم الموقع ليعطيك تجربة أسرع وأذكى بكثير من التصفح التقليدي، مع أدوات فلترة وتحميل جاهزة بضغطة واحدة.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="group p-6 rounded-3xl bg-white dark:bg-[#131622] border border-slate-200/80 dark:border-white/10 hover:border-pink-500/40 shadow-sm hover:shadow-xl transition-all space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-pink-500/15 text-pink-500 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-fire-flame-curved"></i>
+            </div>
+            <h3 class="font-extrabold text-lg">تحليل أكثر الحسابات إعجاباً</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              يقوم الموقع تلقائياً بفرز الصور التي أعجب بها الشخص وترتيب الحسابات من الأكثر إعجاباً إلى الأقل مع إمكانية تصفية صوره بضغطة واحدة.
+            </p>
+          </div>
+
+          <div class="group p-6 rounded-3xl bg-white dark:bg-[#131622] border border-slate-200/80 dark:border-white/10 hover:border-purple-500/40 shadow-sm hover:shadow-xl transition-all space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-purple-500/15 text-purple-500 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-file-zipper"></i>
+            </div>
+            <h3 class="font-extrabold text-lg">تحميل فردي أو ملف ZIP مضغوط</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              احفظ أي صورة منفردة فوراً، أو فعّل التحديد المتعدد واختر عدة صور من المنشورات أو الإعجابات لتنزيلها دفعة واحدة داخل ملف ZIP.
+            </p>
+          </div>
+
+          <div class="group p-6 rounded-3xl bg-white dark:bg-[#131622] border border-slate-200/80 dark:border-white/10 hover:border-cyan-500/40 shadow-sm hover:shadow-xl transition-all space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-users-viewfinder"></i>
+            </div>
+            <h3 class="font-extrabold text-lg">معاينة أول 5 صور لكل متابِع</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              داخل قوائم المتابعين والمتابَعين، يظهر لك عدد الصور التي نشرها كل حساب ومعاينة مصغّرة لأول 5 صور له قبل أن تدخل إليه.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS SECTION -->
+      <section id="how-it-works-section" class="border-y border-slate-200/70 dark:border-white/5 bg-slate-100/60 dark:bg-white/[0.015] py-16 sm:py-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-12 space-y-2">
+            <span class="text-xs font-extrabold text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full">طريقة الاستخدام</span>
+            <h2 class="text-2xl sm:text-3xl font-black">3 خطوات بسيطة فقط وتبدأ التصفح</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="relative p-6 rounded-3xl bg-white dark:bg-[#131622] border border-slate-200 dark:border-white/10 text-center space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-2xl brand-gradient text-white font-black font-latin text-xl flex items-center justify-center shadow-lg shadow-pink-500/25">1</div>
+              <h3 class="font-extrabold text-base">انسخ رابط الحساب</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                انسخ رابط أي حساب عام من بكس ارت مثل <span dir="ltr" class="font-latin text-pink-500">picsart.com/u/name</span> أو اكتب اسم المستخدم فقط.
+              </p>
+            </div>
+
+            <div class="relative p-6 rounded-3xl bg-white dark:bg-[#131622] border border-slate-200 dark:border-white/10 text-center space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-2xl brand-gradient text-white font-black font-latin text-xl flex items-center justify-center shadow-lg shadow-purple-500/25">2</div>
+              <h3 class="font-extrabold text-base">تصفّح وحلّل المحتوى</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                تنقل بين المنشورات، فلتر الإعجابات بأكثر حساب أعجب به، وشاهد أول 5 صور لكل متابع قبل الدخول إلى صفحته.
+              </p>
+            </div>
+
+            <div class="relative p-6 rounded-3xl bg-white dark:bg-[#131622] border border-slate-200 dark:border-white/10 text-center space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-2xl brand-gradient text-white font-black font-latin text-xl flex items-center justify-center shadow-lg shadow-cyan-500/25">3</div>
+              <h3 class="font-extrabold text-base">حمّل بضغطة واحدة</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                اضغط حفظ لتحميل صورة واحدة، أو حدّد مجموعة صور وسيقوم الموقع بتجميعها وتحميلها في ملف مضغوط ZIP جاهز.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== 2. SHARED LOADER & DEDICATED ERROR VIEW ==================== -->
+    <div id="loading-state" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+      <div class="inline-flex flex-col items-center gap-4">
+        <div class="w-16 h-16 rounded-2xl brand-gradient animate-spin flex items-center justify-center p-1">
+          <div class="w-full h-full rounded-xl bg-slate-50 dark:bg-[#0B0D14]"></div>
+        </div>
+        <p class="text-slate-700 dark:text-slate-200 font-extrabold text-base" id="loading-text">جاري جلب بيانات الحساب...</p>
+        <button type="button" onclick="goHome()" class="mt-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+          إلغاء والعودة للرئيسية
+        </button>
+      </div>
+    </div>
+
+    <div id="error-state" class="hidden max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16"></div>
+
+    <!-- ==================== 3. PROFILE EXPLORER WORKSPACE ==================== -->
+    <div id="profile-workspace" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 space-y-6">
+
+      <!-- 1. HERO PROFILE HEADER CARD -->
+      <section id="profile-header" class="relative rounded-3xl overflow-hidden bg-white dark:bg-[#131622] border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-900/5 dark:shadow-black/30">
+        <div id="profile-cover" class="h-32 sm:h-44 w-full relative overflow-hidden brand-gradient">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+          <div class="absolute top-4 left-4 flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-black/45 glass-panel text-white text-xs font-semibold border border-white/15 flex items-center gap-1.5">
+              <i class="fa-solid fa-earth-africa text-emerald-400"></i>
+              <span>حساب عام</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="px-5 sm:px-8 pb-6">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 -mt-12 sm:-mt-16 relative z-10">
+
+            <div class="flex flex-col sm:flex-row items-start sm:items-end gap-4">
+              <div class="relative shrink-0">
+                <div class="p-1 rounded-3xl brand-gradient shadow-xl">
+                  <img
+                    id="profile-avatar"
+                    src=""
+                    referrerpolicy="no-referrer"
+                    alt="صورة الحساب"
+                    class="w-24 h-24 sm:w-28 sm:h-28 rounded-[20px] object-cover bg-slate-800 border-2 border-white dark:border-[#131622]"
+                  />
+                </div>
+                <div id="profile-verified" class="hidden absolute -bottom-1 -left-1 w-7 h-7 rounded-full bg-cyan-500 text-white flex items-center justify-center border-2 border-white dark:border-[#131622] shadow-md" title="حساب موثق">
+                  <i class="fa-solid fa-check text-xs"></i>
+                </div>
+              </div>
+
+              <div class="pt-1 sm:pb-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h1 id="profile-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h1>
+                  <span id="profile-handle" dir="ltr" class="text-sm font-latin font-semibold text-pink-500 bg-pink-500/10 px-2.5 py-0.5 rounded-lg border border-pink-500/20"></span>
+                </div>
+                <p id="profile-bio" class="text-sm text-slate-600 dark:text-slate-300 mt-1.5 max-w-2xl leading-relaxed"></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a
+                id="external-picsart-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-md"
+              >
+                <span>زيارة على بكس ارت</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+              </a>
+
+              <button
+                type="button"
+                onclick="copyCurrentProfileLink()"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 font-bold text-xs sm:text-sm transition flex items-center gap-2"
+              >
+                <i class="fa-regular fa-copy"></i>
+                <span>نسخ الرابط</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="quickDownloadAllTabImages()"
+                class="px-3.5 py-2.5 rounded-xl bg-pink-500/10 hover:bg-pink-500/20 text-pink-600 dark:text-pink-400 border border-pink-500/25 font-bold text-xs sm:text-sm transition flex items-center gap-2"
+              >
+                <i class="fa-solid fa-file-zipper"></i>
+                <span>تحميل الكل ZIP</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-slate-200/80 dark:border-white/10">
+            <button type="button" onclick="switchTab('posts')" class="text-right p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200/60 dark:border-white/5 transition group">
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>الصور المنشورة</span>
+                <i class="fa-regular fa-images text-purple-400 group-hover:scale-110 transition"></i>
+              </div>
+              <div id="stat-posts" class="text-xl sm:text-2xl font-black font-latin">0</div>
+            </button>
+
+            <button type="button" onclick="switchTab('likes')" class="text-right p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200/60 dark:border-white/5 transition group">
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>صور أعجب بها</span>
+                <i class="fa-solid fa-heart text-pink-500 group-hover:scale-110 transition"></i>
+              </div>
+              <div id="stat-likes" class="text-xl sm:text-2xl font-black font-latin">0</div>
+            </button>
+
+            <button type="button" onclick="switchTab('followers')" class="text-right p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200/60 dark:border-white/5 transition group">
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>المتابِعون</span>
+                <i class="fa-solid fa-users text-cyan-400 group-hover:scale-110 transition"></i>
+              </div>
+              <div id="stat-followers" class="text-xl sm:text-2xl font-black font-latin">0</div>
+            </button>
+
+            <button type="button" onclick="switchTab('following')" class="text-right p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200/60 dark:border-white/5 transition group">
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>يتابعهم</span>
+                <i class="fa-solid fa-user-check text-emerald-400 group-hover:scale-110 transition"></i>
+              </div>
+              <div id="stat-following" class="text-xl sm:text-2xl font-black font-latin">0</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MAIN NAVIGATION TABS + SELECTION TOOLBAR -->
+      <section class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-[#131622] border border-slate-200/80 dark:border-white/10 overflow-x-auto no-scrollbar">
+          <button type="button" id="tab-btn-posts" onclick="switchTab('posts')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition shrink-0">
+            <i class="fa-regular fa-images"></i>
+            <span>الصور المنشورة</span>
+            <span id="badge-posts" class="px-1.5 py-0.5 rounded-md text-[11px] font-latin bg-black/10 dark:bg-white/10">0</span>
+          </button>
+
+          <button type="button" id="tab-btn-likes" onclick="switchTab('likes')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition shrink-0">
+            <i class="fa-solid fa-heart"></i>
+            <span>الإعجابات</span>
+            <span id="badge-likes" class="px-1.5 py-0.5 rounded-md text-[11px] font-latin bg-black/10 dark:bg-white/10">0</span>
+          </button>
+
+          <button type="button" id="tab-btn-followers" onclick="switchTab('followers')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition shrink-0">
+            <i class="fa-solid fa-users"></i>
+            <span>المتابِعون</span>
+            <span id="badge-followers" class="px-1.5 py-0.5 rounded-md text-[11px] font-latin bg-black/10 dark:bg-white/10">0</span>
+          </button>
+
+          <button type="button" id="tab-btn-following" onclick="switchTab('following')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition shrink-0">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>يتابعهم</span>
+            <span id="badge-following" class="px-1.5 py-0.5 rounded-md text-[11px] font-latin bg-black/10 dark:bg-white/10">0</span>
+          </button>
+        </div>
+
+        <div id="gallery-controls" class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="toggle-select-mode-btn"
+            onclick="toggleSelectMode()"
+            class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#131622] border border-slate-200 dark:border-white/10 hover:border-pink-500 text-xs sm:text-sm font-bold flex items-center gap-2 transition"
+          >
+            <i class="fa-regular fa-square-check text-pink-500"></i>
+            <span id="select-mode-label">تحديد متعدد</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="selectAllVisibleImages()"
+            class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#131622] border border-slate-200 dark:border-white/10 hover:border-purple-500 text-xs sm:text-sm font-bold flex items-center gap-2 transition"
+          >
+            <i class="fa-solid fa-check-double text-purple-500"></i>
+            <span>تحديد الكل</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. TOP LIKED ACCOUNTS FILTER BAR -->
+      <section id="top-liked-filter-section" class="hidden rounded-3xl p-4 sm:p-5 bg-white dark:bg-[#131622] border border-slate-200/80 dark:border-white/10 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-pink-500/15 text-pink-500 flex items-center justify-center">
+              <i class="fa-solid fa-fire-flame-curved"></i>
+            </div>
+            <div>
+              <h2 class="font-extrabold text-sm sm:text-base">أكثر الحسابات التي أعجب بها هذا الشخص</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">اضغط على أي حساب لعرض صوره التي أعجب بها فقط، أو انتقل لصفحته داخل الموقع</p>
+            </div>
+          </div>
+
+          <div id="filtered-creator-action" class="hidden items-center gap-2">
+            <button
+              type="button"
+              id="go-to-filtered-creator-btn"
+              class="px-3.5 py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-md shadow-pink-500/20 hover:opacity-95 transition flex items-center gap-2"
+            >
+              <i class="fa-solid fa-user-astronaut"></i>
+              <span>فتح حساب هذا الشخص بالموقع</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="top-liked-chips" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+      </section>
+
+      <!-- 4. DYNAMIC TAB VIEWPORT -->
+      <section id="tab-content-area"></section>
+
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-[#0B0D14]/80 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-extrabold font-latin brand-text-gradient text-sm">PicsLens</span>
+        <span>•</span>
+        <span>أداة مستقلة لتصفح وتحميل المحتوى العام على Picsart</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="goHome()" class="hover:text-pink-500 transition font-semibold">الرئيسية</button>
+        <button type="button" onclick="openModeModal()" class="hover:text-pink-500 transition font-semibold">وضع الجلب</button>
+        <button type="button" onclick="startDemoPreview()" class="hover:text-cyan-500 transition font-semibold">وضع التجربة</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING MULTI-SELECT DOWNLOAD BAR ==================== -->
+  <div
+    id="selection-bar"
+    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl translate-y-32 opacity-0 pointer-events-none transition-all duration-300"
+  >
+    <div class="rounded-2xl p-3 sm:p-4 bg-slate-900/95 dark:bg-[#191D2D]/95 text-white border border-white/15 shadow-2xl shadow-black/50 glass-panel flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl brand-gradient flex items-center justify-center font-black font-latin text-base shadow-lg" id="selected-count-badge">0</div>
+          <div>
+            <p class="font-bold text-sm" id="selected-summary-text">تم تحديد 0 صور</p>
+            <p class="text-[11px] text-slate-300" id="selected-sub-text">سيتم تجميعها في ملف ZIP مضغوط واحد</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="clearSelection()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">إلغاء التحديد</button>
+          <button
+            type="button"
+            id="download-selected-btn"
+            onclick="downloadSelectedImages()"
+            class="px-4 py-2 rounded-xl brand-gradient hover:opacity-95 text-xs sm:text-sm font-extrabold shadow-lg shadow-pink-500/30 transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-download"></i>
+            <span id="download-btn-label">تحميل ملف ZIP</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="zip-progress-wrapper" class="hidden space-y-1.5">
+        <div class="flex justify-between text-[11px] text-slate-300">
+          <span id="zip-progress-label">جاري تجهيز الصور وضغط الملف...</span>
+          <span id="zip-progress-pct" class="font-latin font-bold">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="zip-progress-bar" class="h-full brand-gradient transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX IMAGE MODAL ==================== -->
+  <div
+    id="lightbox-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/85 glass-panel"
+    onclick="if(event.target === this) closeLightbox()"
+  >
+    <div class="relative w-full max-w-4xl max-h-[92vh] rounded-3xl overflow-hidden bg-white dark:bg-[#131622] border border-slate-200 dark:border-white/15 shadow-2xl flex flex-col md:flex-row">
+      <button type="button" onclick="closeLightbox()" class="absolute top-3 left-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex-1 bg-slate-950 flex items-center justify-center overflow-hidden min-h-[280px] max-h-[55vh] md:max-h-[85vh]">
+        <img id="lb-image" src="" referrerpolicy="no-referrer" alt="معاينة الصورة" class="max-w-full max-h-full object-contain" />
+      </div>
+
+      <div class="w-full md:w-80 p-5 flex flex-col justify-between gap-5 overflow-y-auto">
+        <div class="space-y-4">
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10">
+            <img id="lb-author-avatar" src="" referrerpolicy="no-referrer" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p id="lb-author-name" class="font-bold text-sm truncate"></p>
+              <p id="lb-author-handle" dir="ltr" class="text-xs font-latin text-pink-500 text-right truncate"></p>
+            </div>
+          </div>
+
+          <div>
+            <h3 id="lb-title" class="font-extrabold text-base leading-snug"></h3>
+            <div class="flex flex-wrap items-center gap-3 mt-2.5 text-xs text-slate-500 dark:text-slate-400">
+              <span class="flex items-center gap-1"><i class="fa-solid fa-heart text-pink-500"></i> <span id="lb-likes" class="font-latin"></span></span>
+              <span class="flex items-center gap-1"><i class="fa-solid fa-expand text-cyan-400"></i> <span id="lb-res" class="font-latin"></span></span>
+              <span class="flex items-center gap-1"><i class="fa-regular fa-clock text-purple-400"></i> <span id="lb-date"></span></span>
+            </div>
+          </div>
+
+          <div id="lb-tags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="space-y-2.5 pt-3 border-t border-slate-200 dark:border-white/10">
+          <button type="button" id="lb-download-btn" class="w-full py-2.5 px-4 rounded-xl brand-gradient text-white font-bold text-sm shadow-lg shadow-pink-500/25 hover:opacity-95 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-download"></i>
+            <span>تحميل هذه الصورة</span>
+          </button>
+
+          <button type="button" id="lb-select-btn" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <i class="fa-regular fa-square-check text-pink-500"></i>
+            <span id="lb-select-label">إضافة للتحديد المتعدد</span>
+          </button>
+
+          <button type="button" id="lb-visit-internal-btn" class="w-full py-2.5 px-4 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 border border-purple-500/25 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user"></i>
+            <span>صفحة الناشر داخل موقعنا</span>
+          </button>
+
+          <a id="lb-visit-picsart-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-4 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>زيارة الحساب على بكس ارت</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODE SWITCHER MODAL ==================== -->
+  <div
+    id="mode-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 glass-panel"
+    onclick="if(event.target === this) closeModeModal()"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#131622] border border-slate-200 dark:border-white/15 shadow-2xl p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+            <i class="fa-solid fa-bolt text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base">وضع تشغيل الموقع</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" id="vercel-proxy-status-desc">جاري فحص بوابة Vercel...</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModeModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3">
+        <button type="button" onclick="switchToDirectMode()" class="p-4 rounded-2xl text-right bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 transition space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">الجلب الحقيقي السريع (V2)</span>
+            <i class="fa-solid fa-bolt text-emerald-500"></i>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">طلب واحد سريع عبر بوابة Vercel مع استخراج ذكي للصور والإعجابات والمتابعين.</p>
+        </button>
+
+        <button type="button" onclick="resetToDemoMode()" class="p-4 rounded-2xl text-right bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-sm text-amber-600 dark:text-amber-400">وضع المعاينة التجريبي</span>
+            <i class="fa-solid fa-flask text-amber-500"></i>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">لتجربة كل مميزات الواجهة والتحميل المضغوط ZIP بسرعة في أي وقت.</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-20 left-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // --- 1. VERCEL SERVERLESS API DETECTION ---
+    let HAS_VERCEL_PROXY = false;
+    let VERCEL_PROXY_VERSION = '1.0';
+
+    async function detectVercelProxy() {
+      if (!window.location.protocol.startsWith('http')) return false;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch('/api/proxy?health=1', { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json().catch(() => null);
+          if (data && data.ok) {
+            HAS_VERCEL_PROXY = true;
+            VERCEL_PROXY_VERSION = data.version || '1.0';
+            return true;
+          }
+        }
+      } catch (e) {}
+      HAS_VERCEL_PROXY = false;
+      return false;
+    }
+
+    // --- 2. SINGLE-CALL SERVER-SIDE PROFILE & PEOPLE FETCHERS ---
+    async function fetchLiveProfile(username) {
+      if (!HAS_VERCEL_PROXY) {
+        await detectVercelProxy();
+      }
+      if (!HAS_VERCEL_PROXY) {
+        throw new Error('بوابة /api/proxy غير مفعّلة على هذا الرابط. تأكد من رفع ملف api/proxy.js على GitHub وربطه بـ Vercel.');
+      }
+
+      const res = await fetch(`/api/proxy?action=profile&username=${encodeURIComponent(username)}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `تعذر جلب بيانات الحساب (كود ${res.status})`);
+      }
+      return data;
+    }
+
+    async function fetchLivePeople(profile, kind) {
+      const uid = encodeURIComponent(profile.userId || '');
+      const res = await fetch(`/api/proxy?action=people&username=${encodeURIComponent(profile.username)}&kind=${kind}&uid=${uid}`);
+      const data = await res.json().catch(() => ({ items: [] }));
+      if (!res.ok) return { items: [], debug: data.debug || null };
+      return data;
+    }
+
+    // --- 3. DEMO PHOTOGRAPHY BANK (Optional Offline Preview Mode) ---
+    const PHOTO_SEEDS = [
+      { id: 1011, title: 'انعكاس هادئ على البحيرة', tags: ['طبيعة', 'هادئ', 'أزرق'], res: '1920×2400' },
+      { id: 1015, title: 'وادي الغروب الذهبي', tags: ['غروب', 'جبال', 'سفر'], res: '2048×1536' },
+      { id: 1018, title: 'قمم الضباب الساحرة', tags: ['ضباب', 'طبيعة', 'ألوان'], res: '1600×2000' },
+      { id: 1025, title: 'بورتريه دافئ بضوء طبيعي', tags: ['بورتريه', 'تعديل', 'إضاءة'], res: '1800×2250' },
+      { id: 1035, title: 'شلال وسط الغابة', tags: ['مياه', 'مغامرة', 'أخضر'], res: '1920×2400' },
+      { id: 1039, title: 'تدرجات الزمرد والغيم', tags: ['غابة', 'سينمائي', 'فلتر'], res: '2000×2500' },
+      { id: 1043, title: 'طريق الأحلام الجبلي', tags: ['تصوير', 'سفر', 'إلهام'], res: '1920×1440' },
+      { id: 1050, title: 'أمواج المحيط الفيروزية', tags: ['بحر', 'صيف', 'أزرق'], res: '1800×2400' },
+      { id: 106,  title: 'أزهار الربيع الوردية', tags: ['ورود', 'ناعم', 'وردي'], res: '1600×2000' },
+      { id: 1067, title: 'أضواء المدينة ليلاً', tags: ['ليلي', 'نيون', 'مدينة'], res: '2048×1365' },
+      { id: 1074, title: 'نظرة برية حادة', tags: ['تفاصيل', 'بورتريه', 'تباين'], res: '1920×2400' },
+      { id: 1080, title: 'تشكيل فني بألوان دافئة', tags: ['فراولة', 'أحمر', 'ماكرو'], res: '1800×1800' },
+      { id: 119,  title: 'مساحة عمل إبداعية مينيمال', tags: ['مينيمال', 'تصميم', 'مكتب'], res: '2048×1536' },
+      { id: 129,  title: 'مقعد الحديقة في الخريف', tags: ['خريف', 'دافئ', 'عزل'], res: '1920×2400' },
+      { id: 137,  title: 'تجريد معماري معاصر', tags: ['عمارة', 'هندسي', 'أبيض'], res: '1800×2250' },
+      { id: 152,  title: 'أزهار بنفسجية حالمة', tags: ['بنفسجي', 'إيديت', 'طبيعة'], res: '1600×2000' }
+    ];
+
+    function getPhotoUrl(picsumId, w = 640, h = 800) {
+      return `https://picsum.photos/id/${picsumId}/${w}/${h}`;
+    }
+
+    function getFallbackImg(label = 'PicsLens') {
+      const safe = encodeURIComponent(String(label || 'PicsLens').slice(0, 14));
+      return `https://placehold.co/600x750/1e1b4b/f472b6?text=${safe}`;
+    }
+
+    function getAvatarUrl(seedId) {
+      return `https://picsum.photos/id/${seedId}/240/240`;
+    }
+
+    const DEMO_DB = {};
+    const LIVE_CACHE = {};
+
+    const BASE_PROFILES = [
+      {
+        username: 'ayahelmy891',
+        displayName: 'آية حلمي | Aya Helmy',
+        avatarId: 64,
+        coverGradient: 'linear-gradient(135deg, #FF2E93 0%, #7C3AED 50%, #0EA5E9 100%)',
+        verified: true,
+        bio: 'مصممة جرافيك ومحررة صور رقمية ✨ شغوفة بالتعديلات السينمائية والألوان الحالمة على Picsart.',
+        totalPostsCount: 48,
+        followersCount: 1840,
+        followingCount: 215,
+        postSeedIndices: [0, 8, 15, 2, 4, 5, 9, 11],
+        likesSpec: [
+          { from: 'nour_visuals', count: 6 },
+          { from: 'omar_3d', count: 4 },
+          { from: 'sara_aesthetics', count: 3 }
+        ],
+        followers: ['nour_visuals', 'omar_3d', 'sara_aesthetics'],
+        following: ['nour_visuals', 'omar_3d', 'sara_aesthetics']
+      },
+      {
+        username: 'nour_visuals',
+        displayName: 'نور فيجوالز',
+        avatarId: 65,
+        coverGradient: 'linear-gradient(135deg, #EC4899 0%, #F59E0B 100%)',
+        verified: true,
+        bio: 'فنانة دمج صور وتلوين سينمائي 🎨',
+        totalPostsCount: 142,
+        followersCount: 12400,
+        followingCount: 180,
+        postSeedIndices: [1, 4, 9, 13, 6, 7, 10, 12],
+        likesSpec: [{ from: 'ayahelmy891', count: 4 }, { from: 'omar_3d', count: 3 }],
+        followers: ['ayahelmy891', 'omar_3d', 'sara_aesthetics'],
+        following: ['ayahelmy891', 'omar_3d']
+      },
+      {
+        username: 'omar_3d',
+        displayName: 'عمر ثري دي',
+        avatarId: 91,
+        coverGradient: 'linear-gradient(135deg, #6366F1 0%, #06B6D4 100%)',
+        verified: true,
+        bio: 'تصميم عوالم ثلاثية الأبعاد وإضاءة نيون 🚀',
+        totalPostsCount: 96,
+        followersCount: 8950,
+        followingCount: 94,
+        postSeedIndices: [2, 6, 14, 3, 5, 8, 11, 15],
+        likesSpec: [{ from: 'ayahelmy891', count: 3 }, { from: 'nour_visuals', count: 2 }],
+        followers: ['ayahelmy891', 'nour_visuals'],
+        following: ['ayahelmy891', 'sara_aesthetics']
+      },
+      {
+        username: 'sara_aesthetics',
+        displayName: 'سارة استيتكس',
+        avatarId: 177,
+        coverGradient: 'linear-gradient(135deg, #F472B6 0%, #A855F7 100%)',
+        verified: false,
+        bio: 'خلفيات هادئة وألوان باستيل يومية 🌸✨',
+        totalPostsCount: 215,
+        followersCount: 5430,
+        followingCount: 310,
+        postSeedIndices: [7, 12, 0, 1, 8, 15, 3, 9],
+        likesSpec: [{ from: 'ayahelmy891', count: 5 }, { from: 'nour_visuals', count: 2 }],
+        followers: ['ayahelmy891', 'nour_visuals'],
+        following: ['ayahelmy891', 'omar_3d']
+      }
+    ];
+
+    function initDemoDatabase() {
+      const dates = ['منذ يومين', 'منذ 5 أيام', 'منذ أسبوع', 'منذ أسبوعين'];
+      BASE_PROFILES.forEach((raw, pIdx) => {
+        const posts = raw.postSeedIndices.map((seedIdx, idx) => {
+          const seed = PHOTO_SEEDS[seedIdx % PHOTO_SEEDS.length];
+          return {
+            id: `${raw.username}_post_${idx + 1}`,
+            picsumId: seed.id,
+            url: getPhotoUrl(seed.id, 720, 900),
+            thumbUrl: getPhotoUrl(seed.id, 360, 450),
+            title: seed.title,
+            tags: seed.tags,
+            res: seed.res,
+            likesCount: 120 + ((pIdx * 37 + idx * 83) % 950),
+            date: dates[(idx + pIdx) % dates.length],
+            authorUsername: raw.username,
+            authorName: raw.displayName,
+            authorAvatar: getAvatarUrl(raw.avatarId)
+          };
+        });
+        DEMO_DB[raw.username] = { ...raw, avatar: getAvatarUrl(raw.avatarId), posts, likedPosts: [] };
+      });
+      BASE_PROFILES.forEach((raw) => {
+        const profile = DEMO_DB[raw.username];
+        const likedList = [];
+        raw.likesSpec.forEach((spec) => {
+          const targetCreator = DEMO_DB[spec.from];
+          if (!targetCreator) return;
+          for (let i = 0; i < spec.count; i++) {
+            const post = targetCreator.posts[i % targetCreator.posts.length];
+            likedList.push({ ...post, id: `liked_by_${raw.username}_${post.id}_${i}` });
+          }
+        });
+        profile.likedPosts = likedList;
+      });
+    }
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return Math.abs(h);
+    }
+
+    function getOrCreateDemoProfile(username) {
+      const clean = username.toLowerCase().trim();
+      if (DEMO_DB[clean]) return DEMO_DB[clean];
+      const h = simpleHash(clean);
+      const known = Object.keys(DEMO_DB);
+      const avatarId = [64, 65, 91, 177][h % 4];
+      const displayName = clean.replace(/[._-]+/g, ' ');
+      const posts = [];
+      for (let i = 0; i < 8; i++) {
+        const seed = PHOTO_SEEDS[(h + i * 3) % PHOTO_SEEDS.length];
+        posts.push({
+          id: `${clean}_post_${i + 1}`,
+          picsumId: seed.id,
+          url: getPhotoUrl(seed.id, 720, 900),
+          thumbUrl: getPhotoUrl(seed.id, 360, 450),
+          title: seed.title,
+          tags: seed.tags,
+          res: seed.res,
+          likesCount: 85 + ((h + i * 97) % 800),
+          date: 'منذ أسبوع',
+          authorUsername: clean,
+          authorName: displayName,
+          authorAvatar: getAvatarUrl(avatarId)
+        });
+      }
+      const likedPosts = [];
+      const topA = DEMO_DB[known[h % known.length]];
+      if (topA) {
+        for (let i = 0; i < 5; i++) {
+          const p = topA.posts[i % topA.posts.length];
+          likedPosts.push({ ...p, id: `liked_by_${clean}_${p.id}_${i}` });
+        }
+      }
+      DEMO_DB[clean] = {
+        username: clean,
+        displayName,
+        avatar: getAvatarUrl(avatarId),
+        coverGradient: 'linear-gradient(135deg, #FF2E93 0%, #8B5CF6 100%)',
+        verified: false,
+        bio: `حساب عام على Picsart (@${clean}) — وضع المعاينة التجريبي ✨`,
+        totalPostsCount: 24 + (h % 140),
+        followersCount: 350 + (h % 6500),
+        followingCount: 60 + (h % 320),
+        posts,
+        likedPosts,
+        followers: known.slice(0, 3),
+        following: known.slice(0, 3)
+      };
+      return DEMO_DB[clean];
+    }
+
+    // --- 4. APPLICATION STATE ---
+    const state = {
+      view: 'landing',
+      currentUsername: '',
+      historyTrail: [],
+      activeTab: 'posts',
+      likedAccountFilter: 'ALL',
+      selectMode: false,
+      selectedImages: new Map(),
+      mode: 'direct',
+      liveError: null,
+      livePeopleLoaded: {},
+      peopleDebug: {},
+      loadingPeople: false,
+      lightboxImage: null
+    };
+
+    function getActiveProfile(username = state.currentUsername) {
+      if (state.mode === 'demo') return getOrCreateDemoProfile(username);
+      return LIVE_CACHE[username] || getOrCreateDemoProfile(username);
+    }
+
+    function resolveImageSrc(rawUrl) {
+      if (!rawUrl) return getFallbackImg('PicsLens');
+      return rawUrl;
+    }
+
+    function handleImgError(imgEl, originalUrl, fallbackLabel) {
+      if (HAS_VERCEL_PROXY && !imgEl.dataset.proxyTried && /picsart\.(com|io)/i.test(originalUrl)) {
+        imgEl.dataset.proxyTried = '1';
+        imgEl.src = `/api/proxy?url=${encodeURIComponent(originalUrl)}&binary=1`;
+      } else {
+        imgEl.onerror = null;
+        imgEl.src = getFallbackImg(fallbackLabel);
+      }
+    }
+
+    // --- 5. VIEW SWITCHING & NAVIGATION ---
+    function goHome() {
+      state.view = 'landing';
+      state.selectedImages.clear();
+      state.selectMode = false;
+      state.liveError = null;
+      closeLightbox();
+      updateSelectionBar();
+
+      document.getElementById('landing-view').classList.remove('hidden');
+      document.getElementById('profile-workspace').classList.add('hidden');
+      document.getElementById('loading-state').classList.add('hidden');
+      document.getElementById('error-state').classList.add('hidden');
+
+      document.getElementById('header-landing-nav').classList.remove('md:hidden');
+      document.getElementById('header-landing-nav').classList.add('md:flex');
+      document.getElementById('header-search-form').classList.add('hidden');
+      document.getElementById('header-sub-bar').classList.add('hidden');
+      document.getElementById('header-sub-bar').classList.remove('flex');
+
+      document.getElementById('url-input').value = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startDemoPreview() {
+      state.mode = 'demo';
+      state.liveError = null;
+      updateModeBadge();
+      showToast('تم فتح وضع المعاينة التفاعلية ببيانات تجريبية', 'info');
+      navigateToProfile('ayahelmy891', true);
+    }
+
+    function switchHeaderToProfileMode() {
+      document.getElementById('header-landing-nav').classList.add('md:hidden');
+      document.getElementById('header-landing-nav').classList.remove('md:flex');
+      document.getElementById('header-search-form').classList.remove('hidden');
+      document.getElementById('header-sub-bar').classList.remove('hidden');
+      document.getElementById('header-sub-bar').classList.add('flex');
+    }
+
+    function extractUsernameFromInput(rawInput) {
+      if (!rawInput) return '';
+      let val = rawInput.trim();
+      const urlMatch = val.match(/picsart\.com\/(?:[a-z]{2}\/)?(?:u\/)?([a-zA-Z0-9._-]+)/i);
+      if (urlMatch && urlMatch[1]) return urlMatch[1].toLowerCase();
+      val = val.replace(/^@+/, '').replace(/^\/+|\/+$/g, '');
+      return val.replace(/[^a-zA-Z0-9._-]/g, '').toLowerCase();
+    }
+
+    function submitSearchInput(inputId) {
+      const el = document.getElementById(inputId);
+      const input = el ? el.value : '';
+      const username = extractUsernameFromInput(input);
+      if (!username) {
+        showToast('الرجاء إدخال رابط حساب بكس ارت صحيح أو اسم مستخدم', 'error');
+        if (el) el.focus();
+        return;
+      }
+      navigateToProfile(username);
+    }
+
+    async function navigateToProfile(username, resetHistory = false) {
+      const clean = extractUsernameFromInput(username);
+      if (!clean) return;
+
+      state.view = 'profile';
+      switchHeaderToProfileMode();
+      document.getElementById('url-input').value = `https://picsart.com/u/${clean}`;
+      document.getElementById('hero-url-input').value = `https://picsart.com/u/${clean}`;
+
+      document.getElementById('landing-view').classList.add('hidden');
+      document.getElementById('error-state').classList.add('hidden');
+      document.getElementById('profile-workspace').classList.add('hidden');
+
+      if (!(state.mode === 'direct' && LIVE_CACHE[clean])) {
+        showLoading(true, `جاري فتح حساب @${clean}...`);
+      }
+      state.liveError = null;
+
+      try {
+        if (state.mode === 'direct') {
+          if (!LIVE_CACHE[clean]) {
+            const profileData = await fetchLiveProfile(clean);
+            LIVE_CACHE[clean] = profileData;
+            state.livePeopleLoaded[clean] = { followers: false, following: false };
+          }
+        } else {
+          getOrCreateDemoProfile(clean);
+        }
+      } catch (err) {
+        state.liveError = err.message || 'تعذر جلب البيانات الحقيقية لهذا الحساب';
+        state.currentUsername = clean;
+        showLoading(false);
+        showToast(state.liveError, 'error');
+        renderLiveErrorState(clean, state.liveError);
+        return;
+      }
+
+      state.currentUsername = clean;
+      state.likedAccountFilter = 'ALL';
+      state.selectedImages.clear();
+      state.selectMode = false;
+      state.activeTab = 'posts';
+
+      if (resetHistory) {
+        state.historyTrail = [clean];
+      } else {
+        const existingIndex = state.historyTrail.indexOf(clean);
+        if (existingIndex !== -1) {
+          state.historyTrail = state.historyTrail.slice(0, existingIndex + 1);
+        } else {
+          state.historyTrail.push(clean);
+          if (state.historyTrail.length > 6) state.historyTrail.shift();
+        }
+      }
+
+      showLoading(false);
+      document.getElementById('profile-workspace').classList.remove('hidden');
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderLiveErrorState(username, errorMessage) {
+      document.getElementById('profile-workspace').classList.add('hidden');
+      const errWrap = document.getElementById('error-state');
+      errWrap.classList.remove('hidden');
+      errWrap.innerHTML = `
+        <div class="rounded-3xl p-8 sm:p-10 text-center bg-white dark:bg-[#131622] border border-rose-500/30 shadow-xl space-y-5">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-2xl">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div class="space-y-2">
+            <h3 class="font-extrabold text-xl">تعذر جلب البيانات الحقيقية لحساب <span class="font-latin text-pink-500">@${escapeHtml(username)}</span></h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-xl mx-auto leading-relaxed">${escapeHtml(errorMessage)}</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <button type="button" onclick="delete LIVE_CACHE['${escapeHtml(username)}']; navigateToProfile('${escapeHtml(username)}')" class="px-5 py-2.5 rounded-xl brand-gradient text-white text-xs sm:text-sm font-bold shadow-md">
+              <i class="fa-solid fa-rotate-right ml-1"></i> إعادة المحاولة
+            </button>
+            <button type="button" onclick="resetToDemoMode(true)" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/25 text-xs sm:text-sm font-bold">
+              <i class="fa-solid fa-flask ml-1"></i> معاينة ببيانات تجريبية
+            </button>
+            <button type="button" onclick="goHome()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-xs sm:text-sm font-bold">
+              <i class="fa-solid fa-house ml-1"></i> الرئيسية
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function showLoading(isLoading, text = '') {
+      const loader = document.getElementById('loading-state');
+      if (text) document.getElementById('loading-text').textContent = text;
+      loader.classList.toggle('hidden', !isLoading);
+    }
+
+    // --- 6. RENDERING ENGINE ---
+    function renderAll() {
+      const profile = getActiveProfile(state.currentUsername);
+      renderBreadcrumbs();
+      renderProfileHeader(profile);
+      renderTabsUI(profile);
+      renderTabContent(profile);
+      updateSelectionBar();
+    }
+
+    function renderBreadcrumbs() {
+      const container = document.getElementById('breadcrumb-bar');
+      container.innerHTML = '';
+      const label = document.createElement('span');
+      label.className = 'text-slate-400 shrink-0 flex items-center gap-1';
+      label.innerHTML = '<i class="fa-solid fa-route text-[10px]"></i><span>مسار التصفح:</span>';
+      container.appendChild(label);
+
+      state.historyTrail.forEach((user, idx) => {
+        const isLast = idx === state.historyTrail.length - 1;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => navigateToProfile(user);
+        btn.className = isLast
+          ? 'px-2 py-0.5 rounded-lg bg-pink-500/15 text-pink-500 font-bold font-latin shrink-0'
+          : 'px-2 py-0.5 rounded-lg hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 font-latin transition shrink-0';
+        btn.textContent = `@${user}`;
+        container.appendChild(btn);
+
+        if (!isLast) {
+          const sep = document.createElement('i');
+          sep.className = 'fa-solid fa-chevron-left text-[9px] text-slate-400 shrink-0';
+          container.appendChild(sep);
+        }
+      });
+    }
+
+    function renderProfileHeader(profile) {
+      document.getElementById('profile-cover').style.background = profile.coverGradient;
+
+      const avatarImg = document.getElementById('profile-avatar');
+      delete avatarImg.dataset.proxyTried;
+      avatarImg.src = resolveImageSrc(profile.avatar);
+      avatarImg.onerror = () => handleImgError(avatarImg, profile.avatar, profile.username);
+
+      const verifiedBadge = document.getElementById('profile-verified');
+      if (profile.verified) verifiedBadge.classList.remove('hidden');
+      else verifiedBadge.classList.add('hidden');
+
+      document.getElementById('profile-name').textContent = profile.displayName;
+      document.getElementById('profile-handle').textContent = `@${profile.username}`;
+      document.getElementById('profile-bio').textContent = profile.bio;
+
+      document.getElementById('external-picsart-link').href = `https://picsart.com/u/${profile.username}`;
+
+      document.getElementById('stat-posts').textContent = formatNumber(profile.totalPostsCount);
+      document.getElementById('stat-likes').textContent = formatNumber(profile.likedPosts.length);
+      document.getElementById('stat-followers').textContent = formatNumber(profile.followersCount);
+      document.getElementById('stat-following').textContent = formatNumber(profile.followingCount);
+
+      document.getElementById('badge-posts').textContent = profile.posts.length;
+      document.getElementById('badge-likes').textContent = profile.likedPosts.length;
+      document.getElementById('badge-followers').textContent =
+        state.mode !== 'demo' && !profile.followers.length
+          ? formatNumber(profile.followersCount)
+          : profile.followers.length;
+      document.getElementById('badge-following').textContent =
+        state.mode !== 'demo' && !profile.following.length
+          ? formatNumber(profile.followingCount)
+          : profile.following.length;
+    }
+
+    function renderTabsUI(profile) {
+      const tabs = ['posts', 'likes', 'followers', 'following'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === state.activeTab) {
+          btn.className = 'tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition shrink-0 brand-gradient text-white shadow-md shadow-pink-500/20';
+        } else {
+          btn.className = 'tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition shrink-0 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5';
+        }
+      });
+
+      const galleryControls = document.getElementById('gallery-controls');
+      const isGalleryTab = state.activeTab === 'posts' || state.activeTab === 'likes';
+      galleryControls.classList.toggle('hidden', !isGalleryTab);
+
+      const selBtn = document.getElementById('toggle-select-mode-btn');
+      const selLabel = document.getElementById('select-mode-label');
+      if (state.selectMode) {
+        selBtn.classList.add('border-pink-500', 'bg-pink-500/10', 'text-pink-500');
+        selLabel.textContent = 'وضع التحديد مفعل';
+      } else {
+        selBtn.classList.remove('border-pink-500', 'bg-pink-500/10', 'text-pink-500');
+        selLabel.textContent = 'تحديد متعدد';
+      }
+
+      const filterSection = document.getElementById('top-liked-filter-section');
+      if (state.activeTab === 'likes') {
+        filterSection.classList.remove('hidden');
+        renderTopLikedAccountsFilter(profile);
+      } else {
+        filterSection.classList.add('hidden');
+      }
+    }
+
+    function renderTopLikedAccountsFilter(profile) {
+      const countsMap = new Map();
+      profile.likedPosts.forEach((img) => {
+        const key = img.authorUsername;
+        if (!countsMap.has(key)) {
+          countsMap.set(key, { username: key, name: img.authorName, avatar: img.authorAvatar, count: 0 });
+        }
+        countsMap.get(key).count += 1;
+      });
+
+      const sortedCreators = Array.from(countsMap.values()).sort((a, b) => b.count - a.count);
+      const chipsContainer = document.getElementById('top-liked-chips');
+      chipsContainer.innerHTML = '';
+
+      const allActive = state.likedAccountFilter === 'ALL';
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.onclick = () => setLikedAccountFilter('ALL');
+      allChip.className = allActive
+        ? 'shrink-0 px-4 py-2 rounded-2xl brand-gradient text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-pink-500/25 transition'
+        : 'shrink-0 px-4 py-2 rounded-2xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 font-bold text-xs flex items-center gap-2 transition';
+      allChip.innerHTML = `
+        <i class="fa-solid fa-layer-group"></i>
+        <span>كل الإعجابات</span>
+        <span class="px-1.5 py-0.5 rounded-md bg-black/15 font-latin">${profile.likedPosts.length}</span>
+      `;
+      chipsContainer.appendChild(allChip);
+
+      sortedCreators.forEach((creator, idx) => {
+        const isActive = state.likedAccountFilter === creator.username;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.onclick = () => setLikedAccountFilter(creator.username);
+        chip.className = isActive
+          ? 'shrink-0 pl-3 pr-2 py-1.5 rounded-2xl bg-pink-500 text-white font-bold text-xs flex items-center gap-2.5 shadow-lg shadow-pink-500/30 ring-2 ring-pink-400/50 transition'
+          : 'shrink-0 pl-3 pr-2 py-1.5 rounded-2xl bg-slate-100 dark:bg-white/5 hover:bg-pink-500/10 border border-slate-200 dark:border-white/10 hover:border-pink-500/40 font-bold text-xs flex items-center gap-2.5 transition';
+
+        const crown = idx === 0 ? '<i class="fa-solid fa-crown text-amber-400 text-[10px]" title="الأكثر إعجاباً"></i>' : '';
+
+        chip.innerHTML = `
+          <img src="${resolveImageSrc(creator.avatar)}" referrerpolicy="no-referrer" onerror="handleImgError(this, '${escapeHtml(creator.avatar)}', '${escapeHtml(creator.username)}')" alt="" class="w-7 h-7 rounded-xl object-cover border border-white/20" />
+          <div class="text-right">
+            <div class="flex items-center gap-1">
+              ${crown}
+              <span class="font-latin">@${escapeHtml(creator.username)}</span>
+            </div>
+            <div class="text-[10px] ${isActive ? 'text-white/90' : 'text-slate-500 dark:text-slate-400'}">
+              ${creator.count} ${creator.count === 1 ? 'إعجاب' : 'إعجابات'}
+            </div>
+          </div>
+        `;
+        chipsContainer.appendChild(chip);
+      });
+
+      const actionWrap = document.getElementById('filtered-creator-action');
+      const goBtn = document.getElementById('go-to-filtered-creator-btn');
+      if (state.likedAccountFilter !== 'ALL') {
+        actionWrap.classList.remove('hidden');
+        actionWrap.classList.add('flex');
+        goBtn.onclick = () => navigateToProfile(state.likedAccountFilter);
+      } else {
+        actionWrap.classList.add('hidden');
+        actionWrap.classList.remove('flex');
+      }
+    }
+
+    function setLikedAccountFilter(creatorUsername) {
+      state.likedAccountFilter = creatorUsername;
+      const profile = getActiveProfile(state.currentUsername);
+      renderTopLikedAccountsFilter(profile);
+      renderTabContent(profile);
+    }
+
+    async function switchTab(tabName) {
+      state.activeTab = tabName;
+      state.selectedImages.clear();
+      state.selectMode = false;
+      const profile = getActiveProfile(state.currentUsername);
+      renderTabsUI(profile);
+
+      if (state.mode === 'direct' && (tabName === 'followers' || tabName === 'following')) {
+        const loadedFlags = state.livePeopleLoaded[state.currentUsername] || {};
+        if (!loadedFlags[tabName]) {
+          state.loadingPeople = true;
+          renderTabContent(profile);
+          try {
+            const res = await fetchLivePeople(profile, tabName);
+            profile[tabName] = res.items || [];
+            state.peopleDebug[`${state.currentUsername}_${tabName}`] = res.debug || null;
+            state.livePeopleLoaded[state.currentUsername] = { ...loadedFlags, [tabName]: true };
+            document.getElementById(`badge-${tabName}`).textContent = profile[tabName].length;
+          } catch (e) {
+            showToast('تعذر جلب القائمة حالياً، حاول مرة أخرى', 'warning');
+          } finally {
+            state.loadingPeople = false;
+          }
+        }
+      }
+
+      renderTabContent(profile);
+      updateSelectionBar();
+    }
+
+    function getVisibleImages() {
+      const profile = getActiveProfile(state.currentUsername);
+      if (state.activeTab === 'posts') return profile.posts || [];
+      if (state.activeTab === 'likes') {
+        const allLikes = profile.likedPosts || [];
+        if (state.likedAccountFilter === 'ALL') return allLikes;
+        return allLikes.filter((img) => img.authorUsername === state.likedAccountFilter);
+      }
+      return [];
+    }
+
+    function renderDebugBox(debugObj) {
+      if (!debugObj || !Array.isArray(debugObj.steps) || !debugObj.steps.length) return '';
+      return `
+        <div dir="ltr" class="mt-4 p-3 rounded-2xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-[11px] font-latin text-slate-500 dark:text-slate-400 text-left max-w-md mx-auto">
+          <p class="font-bold text-slate-600 dark:text-slate-300 mb-1">Picsart Diagnostic Status:</p>
+          ${debugObj.steps.map((s) => `<div>• ${escapeHtml(s)}</div>`).join('')}
+        </div>
+      `;
+    }
+
+    function renderTabContent(profile) {
+      const area = document.getElementById('tab-content-area');
+      area.innerHTML = '';
+
+      if (state.loadingPeople) {
+        area.innerHTML = `
+          <div class="rounded-3xl p-12 text-center bg-white dark:bg-[#131622] border border-slate-200 dark:border-white/10 space-y-3">
+            <div class="w-10 h-10 mx-auto rounded-xl brand-gradient animate-spin p-1">
+              <div class="w-full h-full rounded-lg bg-white dark:bg-[#131622]"></div>
+            </div>
+            <p class="font-bold text-sm text-slate-600 dark:text-slate-300">جاري جلب الحسابات ومعاينة أول 5 صور لكل شخص...</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.activeTab === 'posts' || state.activeTab === 'likes') {
+        const images = getVisibleImages();
+        renderImageGrid(area, images, state.activeTab === 'likes', profile.debug);
+      } else if (state.activeTab === 'followers') {
+        renderPeopleList(area, profile.followers, 'المتابِعون', state.peopleDebug[`${profile.username}_followers`]);
+      } else if (state.activeTab === 'following') {
+        renderPeopleList(area, profile.following, 'يتابعهم', state.peopleDebug[`${profile.username}_following`]);
+      }
+    }
+
+    function renderImageGrid(container, images, showAuthorBar, debugObj) {
+      if (!images.length) {
+        container.innerHTML = `
+          <div class="rounded-3xl p-10 text-center bg-white dark:bg-[#131622] border border-slate-200 dark:border-white/10 space-y-2">
+            <i class="fa-regular fa-images text-4xl text-slate-400 mb-2"></i>
+            <p class="font-bold text-slate-600 dark:text-slate-300">لا توجد صور ظاهرة في هذا القسم حالياً</p>
+            <p class="text-xs text-slate-400">إذا كان الحساب يحتوي على صور على بكس ارت لكن لم تظهر، أرسل لي لقطة شاشة لتقرير التشخيص بالأسفل.</p>
+            ${renderDebugBox(debugObj)}
+          </div>
+        `;
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5';
+
+      images.forEach((img) => {
+        const isSelected = state.selectedImages.has(img.id);
+        const displayUrl = resolveImageSrc(img.thumbUrl || img.url);
+        const card = document.createElement('article');
+        card.className = `group relative rounded-3xl overflow-hidden bg-white dark:bg-[#131622] border transition-all duration-200 flex flex-col ${
+          isSelected
+            ? 'border-pink-500 ring-2 ring-pink-500/40 shadow-lg shadow-pink-500/15'
+            : 'border-slate-200/80 dark:border-white/10 hover:border-pink-500/40 shadow-sm hover:shadow-xl'
+        }`;
+
+        card.innerHTML = `
+          <div class="relative aspect-[4/5] overflow-hidden bg-slate-200 dark:bg-slate-900 cursor-pointer" data-action="preview">
+            <img
+              src="${displayUrl}"
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              alt="${escapeHtml(img.title)}"
+              onerror="handleImgError(this, '${escapeHtml(img.thumbUrl || img.url)}', '${escapeHtml(img.title)}')"
+              class="w-full h-full object-cover img-zoom"
+            />
+
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
+              <p class="text-white font-bold text-xs sm:text-sm line-clamp-1">${escapeHtml(img.title)}</p>
+              <div class="flex items-center justify-between text-[11px] text-white/80 mt-1">
+                <span class="flex items-center gap-1"><i class="fa-solid fa-heart text-pink-400"></i> <span class="font-latin">${formatNumber(img.likesCount)}</span></span>
+                <span class="font-latin">${escapeHtml(img.res)}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-action="select"
+              title="تحديد الصورة للتحميل"
+              class="absolute top-3 right-3 z-10 w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
+                isSelected
+                  ? 'brand-gradient text-white shadow-lg scale-105'
+                  : state.selectMode
+                    ? 'bg-black/60 text-white border border-white/40 hover:bg-pink-500'
+                    : 'bg-black/45 text-white/90 border border-white/25 opacity-90 sm:opacity-0 group-hover:opacity-100 hover:bg-pink-500'
+              }"
+            >
+              <i class="fa-solid ${isSelected ? 'fa-check' : 'fa-plus'} text-xs"></i>
+            </button>
+
+            <button
+              type="button"
+              data-action="download"
+              title="تحميل الصورة مباشرة"
+              class="absolute top-3 left-3 z-10 w-8 h-8 rounded-xl bg-black/50 hover:bg-pink-500 text-white border border-white/20 flex items-center justify-center opacity-90 sm:opacity-0 group-hover:opacity-100 transition-all"
+            >
+              <i class="fa-solid fa-download text-xs"></i>
+            </button>
+          </div>
+
+          <div class="p-3 flex items-center justify-between gap-2">
+            ${
+              showAuthorBar
+                ? `
+                  <button type="button" data-action="visit-author" class="flex items-center gap-2 min-w-0 group/author text-right focus:outline-none">
+                    <img src="${resolveImageSrc(img.authorAvatar)}" loading="lazy" referrerpolicy="no-referrer" onerror="handleImgError(this, '${escapeHtml(img.authorAvatar)}', '${escapeHtml(img.authorUsername)}')" alt="" class="w-7 h-7 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-white/10" />
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold truncate group-hover/author:text-pink-500 transition">${escapeHtml(img.authorName)}</p>
+                      <p dir="ltr" class="text-[10px] font-latin text-slate-400 text-right truncate">@${escapeHtml(img.authorUsername)}</p>
+                    </div>
+                  </button>
+                  <a
+                    href="https://picsart.com/u/${encodeURIComponent(img.authorUsername)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="زيارة الناشر على بكس ارت"
+                    class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-pink-500/15 hover:text-pink-500 text-slate-400 flex items-center justify-center shrink-0 transition"
+                  >
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                  </a>
+                `
+                : `
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold truncate">${escapeHtml(img.title)}</p>
+                    <p class="text-[10px] text-slate-400">${escapeHtml(img.date)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    data-action="download"
+                    class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-pink-500 hover:text-white text-[11px] font-bold transition shrink-0 flex items-center gap-1"
+                  >
+                    <i class="fa-solid fa-arrow-down text-[10px]"></i>
+                    <span>حفظ</span>
+                  </button>
+                `
+            }
+          </div>
+        `;
+
+        card.querySelector('[data-action="preview"]').addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          if (state.selectMode) toggleImageSelection(img);
+          else openLightbox(img);
+        });
+
+        card.querySelector('[data-action="select"]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleImageSelection(img);
+        });
+
+        card.querySelectorAll('[data-action="download"]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            downloadSingleImage(img);
+          });
+        });
+
+        const visitAuthorBtn = card.querySelector('[data-action="visit-author"]');
+        if (visitAuthorBtn) {
+          visitAuthorBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navigateToProfile(img.authorUsername);
+          });
+        }
+
+        grid.appendChild(card);
+      });
+
+      container.appendChild(grid);
+    }
+
+    function renderPeopleList(container, peopleList, sectionLabel, debugObj) {
+      if (!peopleList || !peopleList.length) {
+        container.innerHTML = `
+          <div class="rounded-3xl p-10 text-center bg-white dark:bg-[#131622] border border-slate-200 dark:border-white/10 space-y-2">
+            <i class="fa-solid fa-users-slash text-4xl text-slate-400 mb-2"></i>
+            <p class="font-bold text-slate-600 dark:text-slate-300">لا توجد حسابات ظاهرة في قائمة ${sectionLabel}</p>
+            <p class="text-xs text-slate-400">ملاحظة: أحياناً يقيّد بكس ارت قوائم المتابعين بدون تسجيل دخول.</p>
+            ${renderDebugBox(debugObj)}
+          </div>
+        `;
+        return;
+      }
+
+      const listGrid = document.createElement('div');
+      listGrid.className = 'grid grid-cols-1 lg:grid-cols-2 gap-5';
+
+      peopleList.forEach((entry) => {
+        const person = typeof entry === 'string' ? getOrCreateDemoProfile(entry) : entry;
+        const firstFivePhotos = Array.isArray(person.previewPhotos)
+          ? person.previewPhotos.slice(0, 5)
+          : (person.posts || []).slice(0, 5);
+
+        const card = document.createElement('article');
+        card.className = 'rounded-3xl p-5 bg-white dark:bg-[#131622] border border-slate-200/80 dark:border-white/10 hover:border-pink-500/40 shadow-sm hover:shadow-xl transition-all flex flex-col gap-4';
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0 cursor-pointer group/user" data-action="open-profile">
+              <div class="relative shrink-0">
+                <img
+                  src="${resolveImageSrc(person.avatar)}"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  onerror="handleImgError(this, '${escapeHtml(person.avatar)}', '${escapeHtml(person.username)}')"
+                  alt="${escapeHtml(person.displayName)}"
+                  class="w-14 h-14 rounded-2xl object-cover border-2 border-pink-500/30 group-hover/user:scale-105 transition"
+                />
+                ${
+                  person.verified
+                    ? '<span class="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-cyan-500 text-white flex items-center justify-center border-2 border-white dark:border-[#131622]"><i class="fa-solid fa-check text-[9px]"></i></span>'
+                    : ''
+                }
+              </div>
+
+              <div class="min-w-0">
+                <h3 class="font-extrabold text-base truncate group-hover/user:text-pink-500 transition">${escapeHtml(person.displayName)}</h3>
+                <p dir="ltr" class="text-xs font-latin text-pink-500 text-right">@${escapeHtml(person.username)}</p>
+
+                <div class="flex flex-wrap items-center gap-2 mt-1.5 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex items-center gap-1">
+                    <i class="fa-regular fa-images"></i>
+                    <span>منزل ${formatNumber(person.totalPostsCount)} صورة</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                    <i class="fa-solid fa-users text-[10px]"></i>
+                    <span class="font-latin">${formatNumber(person.followersCount)}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-action="open-profile"
+                class="px-3.5 py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-md shadow-pink-500/20 hover:opacity-95 transition flex items-center gap-1.5"
+              >
+                <span>تصفح الحساب</span>
+                <i class="fa-solid fa-arrow-left text-[10px]"></i>
+              </button>
+
+              <a
+                href="https://picsart.com/u/${encodeURIComponent(person.username)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="زيارة على بكس ارت"
+                class="p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 transition"
+              >
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+              <span class="font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-eye text-cyan-400"></i>
+                <span>معاينة سريعة لأول 5 صور قبل الدخول:</span>
+              </span>
+              <span class="font-latin text-[10px] text-slate-400">${firstFivePhotos.length} / ${formatNumber(person.totalPostsCount)}</span>
+            </div>
+
+            <div class="grid grid-cols-5 gap-2">
+              ${firstFivePhotos.length
+                ? firstFivePhotos
+                .map(
+                  (photo, idx) => `
+                  <button
+                    type="button"
+                    data-preview-idx="${idx}"
+                    title="${escapeHtml(photo.title)}"
+                    class="group/thumb relative aspect-square rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-900 border border-slate-200/70 dark:border-white/10 hover:border-pink-500 transition focus:outline-none"
+                  >
+                    <img
+                      src="${resolveImageSrc(photo.thumbUrl || photo.url)}"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                      alt="${escapeHtml(photo.title)}"
+                      onerror="handleImgError(this, '${escapeHtml(photo.thumbUrl || photo.url)}', '${escapeHtml(photo.title)}')"
+                      class="w-full h-full object-cover group-hover/thumb:scale-110 transition-transform duration-300"
+                    />
+                    <div class="absolute inset-0 bg-black/0 group-hover/thumb:bg-black/30 transition flex items-center justify-center">
+                      <i class="fa-solid fa-magnifying-glass-plus text-white text-xs opacity-0 group-hover/thumb:opacity-100 transition"></i>
+                    </div>
+                  </button>
+                `
+                )
+                .join('')
+                : `<div class="col-span-5 py-4 text-center text-xs text-slate-400 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-dashed border-slate-200 dark:border-white/10">لا توجد صور منشورة لهذا الحساب</div>`
+              }
+            </div>
+          </div>
+        `;
+
+        card.querySelectorAll('[data-action="open-profile"]').forEach((el) => {
+          el.addEventListener('click', () => navigateToProfile(person.username));
+        });
+
+        card.querySelectorAll('[data-preview-idx]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = parseInt(btn.getAttribute('data-preview-idx'), 10);
+            if (firstFivePhotos[idx]) openLightbox(firstFivePhotos[idx]);
+          });
+        });
+
+        listGrid.appendChild(card);
+      });
+
+      container.appendChild(listGrid);
+    }
+
+    // --- 7. MULTI-SELECTION & FLOATING BAR ---
+    function toggleSelectMode() {
+      state.selectMode = !state.selectMode;
+      const profile = getActiveProfile(state.currentUsername);
+      renderTabsUI(profile);
+      renderTabContent(profile);
+    }
+
+    function toggleImageSelection(img) {
+      if (state.selectedImages.has(img.id)) state.selectedImages.delete(img.id);
+      else state.selectedImages.set(img.id, img);
+      const profile = getActiveProfile(state.currentUsername);
+      renderTabContent(profile);
+      updateSelectionBar();
+    }
+
+    function selectAllVisibleImages() {
+      const visible = getVisibleImages();
+      if (!visible.length) return;
+      const allSelected = visible.every((img) => state.selectedImages.has(img.id));
+      if (allSelected) {
+        visible.forEach((img) => state.selectedImages.delete(img.id));
+      } else {
+        state.selectMode = true;
+        visible.forEach((img) => state.selectedImages.set(img.id, img));
+      }
+      const profile = getActiveProfile(state.currentUsername);
+      renderTabsUI(profile);
+      renderTabContent(profile);
+      updateSelectionBar();
+    }
+
+    function clearSelection() {
+      state.selectedImages.clear();
+      state.selectMode = false;
+      if (state.view === 'profile' && state.currentUsername) {
+        const profile = getActiveProfile(state.currentUsername);
+        renderTabsUI(profile);
+        renderTabContent(profile);
+      }
+      updateSelectionBar();
+    }
+
+    function updateSelectionBar() {
+      const bar = document.getElementById('selection-bar');
+      const count = state.selectedImages.size;
+      if (count > 0 && state.view === 'profile') {
+        bar.classList.remove('translate-y-32', 'opacity-0', 'pointer-events-none');
+        bar.classList.add('translate-y-0', 'opacity-100');
+        document.getElementById('selected-count-badge').textContent = count;
+        document.getElementById('selected-summary-text').textContent = count === 1 ? 'تم تحديد صورة واحدة' : `تم تحديد ${count} صور`;
+        document.getElementById('selected-sub-text').textContent = count === 1 ? 'سيتم تحميل الصورة مباشرة بجودة عالية' : 'سيتم ضغط الصور وتحميلها كملف ZIP واحد';
+        document.getElementById('download-btn-label').textContent = count === 1 ? 'تحميل الصورة' : `تحميل (${count}) كملف ZIP`;
+      } else {
+        bar.classList.add('translate-y-32', 'opacity-0', 'pointer-events-none');
+        bar.classList.remove('translate-y-0', 'opacity-100');
+      }
+    }
+
+    // --- 8. FAST PARALLEL SINGLE & ZIP DOWNLOAD ENGINE ---
+    async function fetchImageBlobSafe(imgObj) {
+      const tryUrls = [];
+      if (HAS_VERCEL_PROXY && /picsart\.(com|io)/i.test(imgObj.url)) {
+        tryUrls.push(`/api/proxy?url=${encodeURIComponent(imgObj.url)}&binary=1`);
+      }
+      tryUrls.push(imgObj.url);
+
+      for (const u of tryUrls) {
+        try {
+          const response = await fetch(u, { mode: 'cors' });
+          if (response.ok) {
+            const blob = await response.blob();
+            if (blob && blob.size > 500) {
+              const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+              return { blob, ext };
+            }
+          }
+        } catch (err) {}
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 1125;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#1E1B4B';
+      ctx.fillRect(0, 0, 900, 1125);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 36px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(imgObj.title || 'PicsLens', 450, 560);
+      return new Promise((resolve) => canvas.toBlob((blob) => resolve({ blob, ext: 'png' }), 'image/png'));
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function downloadSingleImage(imgObj) {
+      showToast('جاري تجهيز الصورة للتحميل...', 'info');
+      try {
+        const { blob, ext } = await fetchImageBlobSafe(imgObj);
+        triggerBlobDownload(blob, `${imgObj.authorUsername}_${imgObj.picsumId}.${ext}`);
+        showToast('تم تحميل الصورة بنجاح!', 'success');
+      } catch (e) {
+        showToast('حدث خطأ أثناء تحميل الصورة', 'error');
+      }
+    }
+
+    async function downloadSelectedImages() {
+      const items = Array.from(state.selectedImages.values());
+      if (!items.length) return;
+      if (items.length === 1) {
+        await downloadSingleImage(items[0]);
+        return;
+      }
+
+      const btn = document.getElementById('download-selected-btn');
+      const progWrap = document.getElementById('zip-progress-wrapper');
+      const progBar = document.getElementById('zip-progress-bar');
+      const progPct = document.getElementById('zip-progress-pct');
+      const progLabel = document.getElementById('zip-progress-label');
+
+      if (typeof JSZip === 'undefined') {
+        showToast('مكتبة الضغط ZIP غير متوفرة حالياً', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      progWrap.classList.remove('hidden');
+
+      try {
+        const zip = new JSZip();
+        const folderName = `PicsLens_${state.currentUsername}_${state.activeTab}`;
+        const folder = zip.folder(folderName);
+
+        let completed = 0;
+        for (let i = 0; i < items.length; i += 4) {
+          const batch = items.slice(i, i + 4);
+          await Promise.all(
+            batch.map(async (item, offset) => {
+              const idx = i + offset;
+              const { blob, ext } = await fetchImageBlobSafe(item);
+              folder.file(`${String(idx + 1).padStart(2, '0')}_${item.authorUsername}_${item.picsumId}.${ext}`, blob);
+              completed++;
+              const pct = Math.round((completed / items.length) * 80);
+              progBar.style.width = `${pct}%`;
+              progPct.textContent = `${pct}%`;
+              progLabel.textContent = `جاري تجهيز الصورة ${completed} من ${items.length}...`;
+            })
+          );
+        }
+
+        progLabel.textContent = 'جاري إنشاء الملف المضغوط ZIP...';
+        const zipBlob = await zip.generateAsync({ type: 'blob' }, (meta) => {
+          const totalPct = 80 + Math.round(meta.percent * 0.2);
+          progBar.style.width = `${totalPct}%`;
+          progPct.textContent = `${totalPct}%`;
+        });
+
+        triggerBlobDownload(zipBlob, `${folderName}.zip`);
+        showToast(`تم تحميل ملف ZIP يحتوي على ${items.length} صور بنجاح!`, 'success');
+      } catch (err) {
+        showToast('تعذر إنشاء الملف المضغوط، حاول مرة أخرى', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+        setTimeout(() => {
+          progWrap.classList.add('hidden');
+          progBar.style.width = '0%';
+        }, 1200);
+      }
+    }
+
+    function quickDownloadAllTabImages() {
+      if (state.activeTab !== 'posts' && state.activeTab !== 'likes') switchTab('posts');
+      const visible = getVisibleImages();
+      if (!visible.length) {
+        showToast('لا توجد صور لتحميلها في هذا القسم', 'warning');
+        return;
+      }
+      state.selectedImages.clear();
+      visible.forEach((img) => state.selectedImages.set(img.id, img));
+      state.selectMode = true;
+      const profile = getActiveProfile(state.currentUsername);
+      renderTabsUI(profile);
+      renderTabContent(profile);
+      updateSelectionBar();
+      downloadSelectedImages();
+    }
+
+    // --- 9. LIGHTBOX MODAL ---
+    function openLightbox(img) {
+      state.lightboxImage = img;
+      const modal = document.getElementById('lightbox-modal');
+      const lbImg = document.getElementById('lb-image');
+      delete lbImg.dataset.proxyTried;
+      lbImg.src = resolveImageSrc(img.url);
+      lbImg.onerror = () => handleImgError(lbImg, img.url, img.title);
+
+      const av = document.getElementById('lb-author-avatar');
+      delete av.dataset.proxyTried;
+      av.src = resolveImageSrc(img.authorAvatar);
+      av.onerror = () => handleImgError(av, img.authorAvatar, img.authorUsername);
+
+      document.getElementById('lb-author-name').textContent = img.authorName;
+      document.getElementById('lb-author-handle').textContent = `@${img.authorUsername}`;
+      document.getElementById('lb-title').textContent = img.title;
+      document.getElementById('lb-likes').textContent = formatNumber(img.likesCount);
+      document.getElementById('lb-res').textContent = img.res;
+      document.getElementById('lb-date').textContent = img.date;
+
+      document.getElementById('lb-tags').innerHTML = (img.tags || [])
+        .map((tag) => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">#${escapeHtml(tag)}</span>`)
+        .join('');
+
+      document.getElementById('lb-download-btn').onclick = () => downloadSingleImage(img);
+      const updateLbSelectText = () => {
+        document.getElementById('lb-select-label').textContent = state.selectedImages.has(img.id)
+          ? 'إزالة من التحديد المتعدد'
+          : 'إضافة للتحديد المتعدد';
+      };
+      updateLbSelectText();
+      document.getElementById('lb-select-btn').onclick = () => {
+        toggleImageSelection(img);
+        updateLbSelectText();
+      };
+      document.getElementById('lb-visit-internal-btn').onclick = () => {
+        closeLightbox();
+        navigateToProfile(img.authorUsername);
+      };
+      document.getElementById('lb-visit-picsart-link').href = `https://picsart.com/u/${encodeURIComponent(img.authorUsername)}`;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // --- 10. MODE MODAL, CLIPBOARD, THEME & TOASTS ---
+    function openModeModal() {
+      const desc = document.getElementById('vercel-proxy-status-desc');
+      if (desc) {
+        desc.textContent = HAS_VERCEL_PROXY
+          ? `بوابة Vercel V${VERCEL_PROXY_VERSION} مفعّلة وتعمل بنجاح ✅`
+          : 'لم يتم العثور على ملف api/proxy.js على هذا الرابط';
+      }
+      const modal = document.getElementById('mode-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModeModal() {
+      const modal = document.getElementById('mode-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchToDirectMode() {
+      state.mode = 'direct';
+      state.liveError = null;
+      updateModeBadge();
+      closeModeModal();
+      showToast('تم تفعيل وضع الجلب السريع الحقيقي', 'success');
+      if (state.view === 'profile' && state.currentUsername) {
+        delete LIVE_CACHE[state.currentUsername];
+        navigateToProfile(state.currentUsername, true);
+      }
+    }
+
+    function resetToDemoMode(openCurrent = false) {
+      state.mode = 'demo';
+      state.liveError = null;
+      updateModeBadge();
+      closeModeModal();
+      showToast('تم التبديل إلى وضع المعاينة التجريبي', 'info');
+      if (openCurrent && state.currentUsername) {
+        navigateToProfile(state.currentUsername, true);
+      } else if (state.view === 'profile' && state.currentUsername) {
+        document.getElementById('error-state').classList.add('hidden');
+        document.getElementById('profile-workspace').classList.remove('hidden');
+        renderAll();
+      }
+    }
+
+    function updateModeBadge() {
+      const text = document.getElementById('mode-badge-text');
+      const btn = document.getElementById('mode-badge-btn');
+      const dot = document.getElementById('mode-badge-dot');
+
+      if (state.mode === 'direct' && HAS_VERCEL_PROXY) {
+        text.textContent = `بوابة Vercel V${VERCEL_PROXY_VERSION}`;
+        btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-bold transition';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+      } else if (state.mode === 'direct') {
+        text.textContent = 'جلب مباشر';
+        btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 text-xs font-bold transition';
+        dot.className = 'w-2 h-2 rounded-full bg-cyan-500 animate-pulse';
+      } else {
+        text.textContent = 'وضع المعاينة التجريبي';
+        btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-600 dark:text-amber-400 text-xs font-bold transition';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+      }
+    }
+
+    function copyCurrentProfileLink() {
+      const text = `https://picsart.com/u/${state.currentUsername}`;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ رابط الحساب بنجاح!', 'success');
+      } catch (e) {
+        showToast('تعذر نسخ الرابط', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      const iconClass = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+      document.getElementById('theme-icon-desktop').className = iconClass;
+      document.getElementById('theme-icon-mobile').className = iconClass;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-400/40',
+        error: 'bg-rose-600 text-white border-rose-400/40',
+        warning: 'bg-amber-500 text-slate-950 border-amber-300/50',
+        info: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-white/15'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function formatNumber(num) {
+      const n = Number(num) || 0;
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return String(n);
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeModeModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initDemoDatabase();
+      state.mode = 'direct';
+      goHome();
+      await detectVercelProxy();
+      updateModeBadge();
+    });
+  </script>
+</body>
+</html>
